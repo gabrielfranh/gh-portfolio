@@ -1,3 +1,4 @@
+import Icon from "../Icon";
 import { useState } from "react";
 import { Link } from "react-scroll";
 import { useTranslation } from "react-i18next";
@@ -31,6 +32,7 @@ const Sidebar = () => {
           {navItems.map((item) => (
             <Link
               key={item.to}
+              aria-label={t(item.key)}
               className="sidebar-nav-item"
               activeClass="sidebar-nav-item--active"
               to={item.to}
@@ -39,7 +41,7 @@ const Sidebar = () => {
               offset={0}
               duration={300}
             >
-              <i className={`${item.icon} sidebar-nav-icon`} />
+              <Icon className={`${item.icon} sidebar-nav-icon`} />
               <span className="sidebar-nav-label">{t(item.key)}</span>
             </Link>
           ))}
@@ -50,14 +52,14 @@ const Sidebar = () => {
         <div className="sidebar-divider" />
         <div className="sidebar-lang">
           <button
-            className={`sidebar-lang-btn ${i18n.language === "en" ? "sidebar-lang-btn--active" : ""}`}
+            className={`sidebar-lang-btn ${i18n.resolvedLanguage === "en" ? "sidebar-lang-btn--active" : ""}`}
             onClick={() => i18n.changeLanguage("en")}
           >
             EN
           </button>
           <span className="sidebar-lang-sep">/</span>
           <button
-            className={`sidebar-lang-btn ${i18n.language === "pt" ? "sidebar-lang-btn--active" : ""}`}
+            className={`sidebar-lang-btn ${i18n.resolvedLanguage === "pt" ? "sidebar-lang-btn--active" : ""}`}
             onClick={() => i18n.changeLanguage("pt")}
           >
             PT
@@ -70,6 +72,7 @@ const Sidebar = () => {
         {navItems.slice(0, 5).map((item) => (
           <Link
             key={item.to}
+            aria-label={t(item.key)}
             className="mobile-nav-item"
             activeClass="mobile-nav-item--active"
             to={item.to}
@@ -78,7 +81,7 @@ const Sidebar = () => {
             offset={0}
             duration={500}
           >
-            <i className={`${item.icon}`} />
+            <Icon className={`${item.icon}`} />
           </Link>
         ))}
         <button
@@ -86,21 +89,21 @@ const Sidebar = () => {
           onClick={() => setMobileOpen(!mobileOpen)}
           aria-label="More"
         >
-          <i className="fa-solid fa-ellipsis" />
+          <Icon className="fa-solid fa-ellipsis" />
         </button>
 
         {mobileOpen && (
           <div className="mobile-nav-drawer">
             <div className="mobile-nav-drawer-lang">
               <button
-                className={`sidebar-lang-btn ${i18n.language === "en" ? "sidebar-lang-btn--active" : ""}`}
+                className={`sidebar-lang-btn ${i18n.resolvedLanguage === "en" ? "sidebar-lang-btn--active" : ""}`}
                 onClick={() => { i18n.changeLanguage("en"); setMobileOpen(false); }}
               >
                 EN
               </button>
               <span className="sidebar-lang-sep">/</span>
               <button
-                className={`sidebar-lang-btn ${i18n.language === "pt" ? "sidebar-lang-btn--active" : ""}`}
+                className={`sidebar-lang-btn ${i18n.resolvedLanguage === "pt" ? "sidebar-lang-btn--active" : ""}`}
                 onClick={() => { i18n.changeLanguage("pt"); setMobileOpen(false); }}
               >
                 PT
@@ -115,7 +118,7 @@ const Sidebar = () => {
               duration={300}
               onClick={() => setMobileOpen(false)}
             >
-              <i className="fa-solid fa-paper-plane" />
+              <Icon className="fa-solid fa-paper-plane" />
               <span>{t("navbar.contact")}</span>
             </Link>
           </div>

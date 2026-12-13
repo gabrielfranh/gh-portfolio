@@ -1,12 +1,12 @@
 {
     "navbar": {
-      "home": "Home",
-      "about": "About",
-      "skills": "Skills",
-      "projects": "Projects",
-      "notes": "Notes",
-      "contact": "Contact",
-      "language": "Language"
+        "home": "Home",
+        "about": "About",
+        "skills": "Skills",
+        "projects": "Projects",
+        "notes": "Notes",
+        "contact": "Contact",
+        "language": "Language"
     },
     "home": {
         "title": "Gabriel Habermann",
@@ -88,14 +88,21 @@
         "submit": "send message",
         "sending": "sending...",
         "messageSent": "Message sent successfully!",
-        "downloadCv": "Download my CV",
         "errors": {
             "nameEmpty": "No name? Even a username counts.",
             "nameShort": "That name is shorter than my last commit message.",
             "emailEmpty": "Thought I wouldn't validate the input, huh?",
             "emailInvalid": "Thought I wouldn't validate the input, huh? That's not a valid email.",
             "messageEmpty": "The void has nothing to say. Do you?",
-            "messageShort": "Come on, I won't bite. Write at least 10 characters."
-        }
+            "messageShort": "Come on, I won't bite. Write at least 10 characters.",
+            "nameLong": "Use up to 100 characters.",
+            "messageLong": "Use up to 5000 characters."
+        },
+        "sendError": "Unable to send. Please try again later or use the email above.",
+        "captchaLabel": "Human verification",
+        "captchaLoading": "Loading verification…",
+        "captchaFailed": "Verification could not load. Check your connection or use the email above.",
+        "captchaRetry": "Retry verification",
+        "captchaRequired": "Please complete the CAPTCHA before sending."
     }
 }

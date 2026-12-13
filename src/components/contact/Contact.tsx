@@ -1,15 +1,11 @@
-import { useRef, useState } from "react";
+import Icon from "../Icon";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import emailjs from "@emailjs/browser";
+import Recaptcha from "./Recaptcha";
 import "../../styles/components/contact/Contact.css";
 
-type FormErrors = {
-  name: string;
-  email: string;
-  message: string;
-};
-
-const EMAIL_REGEX = /^[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}$/;
+import { CONTACT_LIMITS, validateContact, type ContactData, type ContactErrors as FormErrors } from "../../lib/contact";
 
 const Contact = () => {
   const { t } = useTranslation();
@@ -18,81 +14,88 @@ const Contact = () => {
   const [errors, setErrors] = useState<FormErrors>({ name: "", email: "", message: "" });
   const [touched, setTouched] = useState({ name: false, email: false, message: false });
   const form = useRef<HTMLFormElement>(null);
+  const inFlight = useRef(false);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [sendError, setSendError] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaRequired, setCaptchaRequired] = useState(false);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const handleCaptchaToken = useCallback((token: string) => {
+    setCaptchaToken(token);
+    if (token) setCaptchaRequired(false);
+  }, []);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
 
-  const validateName = (value: string): string => {
-    if (!value.trim()) return t("contact.errors.nameEmpty");
-    return "";
+  const translateErrors = (data: ContactData): FormErrors => {
+    const result = validateContact(data);
+    return {
+      name: result.name ? t(`contact.errors.${result.name}`) : "",
+      email: result.email ? t(`contact.errors.${result.email}`) : "",
+      message: result.message ? t(`contact.errors.${result.message}`) : "",
+    };
   };
 
-  const validateEmail = (value: string): string => {
-    if (!value.trim()) return t("contact.errors.emailEmpty");
-    if (!EMAIL_REGEX.test(value.trim())) return t("contact.errors.emailInvalid");
-    return "";
-  };
-
-  const validateMessage = (value: string): string => {
-    if (!value.trim()) return t("contact.errors.messageEmpty");
-    if (value.trim().length < 10) return t("contact.errors.messageShort");
-    return "";
-  };
+  const fieldError = (field: keyof FormErrors, value: string) =>
+    translateErrors({ name: "", email: "", message: "", [field]: value })[field];
 
   const handleBlur = (field: keyof FormErrors, value: string) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
-    const error =
-      field === "name" ? validateName(value) :
-      field === "email" ? validateEmail(value) :
-      validateMessage(value);
-    setErrors((prev) => ({ ...prev, [field]: error }));
+    setErrors((prev) => ({ ...prev, [field]: fieldError(field, value) }));
   };
 
   const handleChange = (field: keyof FormErrors, value: string) => {
     if (!touched[field]) return;
-    const error =
-      field === "name" ? validateName(value) :
-      field === "email" ? validateEmail(value) :
-      validateMessage(value);
-    setErrors((prev) => ({ ...prev, [field]: error }));
+    setErrors((prev) => ({ ...prev, [field]: fieldError(field, value) }));
   };
-
-  const validate = (data: { name: string; email: string; message: string }): FormErrors => ({
-    name: validateName(data.name),
-    email: validateEmail(data.email),
-    message: validateMessage(data.message),
-  });
 
   const sendEmail = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.current) return;
+    if (!form.current || inFlight.current) return;
 
     const formData = new FormData(form.current);
+    if (formData.get("website")) return;
     const data = {
       name: formData.get("user_name") as string ?? "",
       email: formData.get("user_email") as string ?? "",
       message: formData.get("message") as string ?? "",
     };
 
-    const newErrors = validate(data);
+    const newErrors = translateErrors(data);
     setErrors(newErrors);
     setTouched({ name: true, email: true, message: true });
 
-    if (Object.values(newErrors).some(Boolean)) return;
+    setCaptchaRequired(!captchaToken);
+    if (Object.values(newErrors).some(Boolean) || !captchaToken) return;
 
+    inFlight.current = true;
+    setShowToast(false);
+    setSendError(false);
     setSending(true);
     emailjs
-      .sendForm("service_g0tbslt", "template_l2e6cjg", form.current, {
+      .send("service_g0tbslt", "template_l2e6cjg", {
+        user_name: data.name.trim(),
+        user_email: data.email.trim(),
+        message: data.message.trim(),
+        "g-recaptcha-response": captchaToken,
+      }, {
         publicKey: "j22QuQ7tut3HcbBN9",
+        limitRate: { id: "portfolio-contact", throttle: 60000 },
       })
       .then(() => {
         setShowToast(true);
         form.current?.reset();
         setTouched({ name: false, email: false, message: false });
         setErrors({ name: "", email: "", message: "" });
-        setTimeout(() => setShowToast(false), 4000);
+        clearTimeout(toastTimer.current);
+        toastTimer.current = setTimeout(() => setShowToast(false), 4000);
       })
-      .catch((error: any) => {
-        console.log(error.text);
-      })
-      .finally(() => setSending(false));
+      .catch(() => setSendError(true))
+      .finally(() => {
+        inFlight.current = false;
+        setSending(false);
+        setCaptchaToken("");
+        setCaptchaResetKey((value) => value + 1);
+      });
   };
 
   return (
@@ -105,7 +108,7 @@ const Contact = () => {
         <div className="contact-info">
           <div className="note-card contact-info-card">
             <p className="contact-email">
-              <i className="fa-solid fa-envelope" />
+              <Icon className="fa-solid fa-envelope" />
               dev@gabrielhabermann.com
             </p>
 
@@ -117,7 +120,7 @@ const Contact = () => {
                 className="contact-social-link"
                 aria-label="GitHub"
               >
-                <i className="fa-brands fa-github" />
+                <Icon className="fa-brands fa-github" />
                 <span>GitHub</span>
               </a>
               <a
@@ -127,23 +130,9 @@ const Contact = () => {
                 className="contact-social-link"
                 aria-label="LinkedIn"
               >
-                <i className="fa-brands fa-linkedin" />
+                <Icon className="fa-brands fa-linkedin" />
                 <span>LinkedIn</span>
               </a>
-            </div>
-
-            <div className="contact-cv">
-              <p className="contact-cv-label">{t("contact.downloadCv")}</p>
-              <div className="contact-cv-links">
-                <a href="/documents/EN_Gabriel_Habermann.pdf" download className="cv-btn">
-                  <i className="fa-solid fa-file-arrow-down" />
-                  English
-                </a>
-                <a href="/documents/PT_Gabriel_Habermann.pdf" download className="cv-btn">
-                  <i className="fa-solid fa-file-arrow-down" />
-                  Português
-                </a>
-              </div>
             </div>
           </div>
         </div>
@@ -151,12 +140,15 @@ const Contact = () => {
         {/* ── Form column ── */}
         <div className="contact-form-wrapper">
           <div className="compose-header">
-            <i className="fa-solid fa-file-lines" />
+            <Icon className="fa-solid fa-file-lines" />
             <span>// new-message.md</span>
           </div>
 
           <form ref={form} onSubmit={sendEmail} className="compose-form" noValidate>
-            <input type="hidden" name="_captcha" value="false" />
+            <div className="contact-honeypot" aria-hidden="true">
+              <label htmlFor="website">Website</label>
+              <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" />
+            </div>
 
             {/* Name */}
             <div className="form-group">
@@ -164,8 +156,13 @@ const Contact = () => {
                 <span className="form-label-key">from:</span>
               </label>
               <input
+                aria-label={t("contact.name")}
+                aria-invalid={Boolean(errors.name)}
+                aria-describedby={errors.name ? "user_name-error" : undefined}
                 id="user_name"
                 type="text"
+                maxLength={CONTACT_LIMITS.name}
+                autoComplete="name"
                 name="user_name"
                 className={`form-input ${errors.name ? "form-input--error" : ""}`}
                 placeholder={t("contact.namePlaceholder")}
@@ -173,8 +170,8 @@ const Contact = () => {
                 onChange={(e) => handleChange("name", e.target.value)}
               />
               {errors.name && (
-                <span className="form-error">
-                  <i className="fa-solid fa-triangle-exclamation" /> {errors.name}
+                <span className="form-error" id="user_name-error">
+                  <Icon className="fa-solid fa-triangle-exclamation" /> {errors.name}
                 </span>
               )}
             </div>
@@ -185,8 +182,13 @@ const Contact = () => {
                 <span className="form-label-key">email:</span>
               </label>
               <input
+                aria-label={t("contact.email")}
+                aria-invalid={Boolean(errors.email)}
+                aria-describedby={errors.email ? "user_email-error" : undefined}
                 id="user_email"
                 type="email"
+                maxLength={CONTACT_LIMITS.email}
+                autoComplete="email"
                 name="user_email"
                 className={`form-input ${errors.email ? "form-input--error" : ""}`}
                 placeholder={t("contact.emailPlaceholder")}
@@ -194,8 +196,8 @@ const Contact = () => {
                 onChange={(e) => handleChange("email", e.target.value)}
               />
               {errors.email && (
-                <span className="form-error">
-                  <i className="fa-solid fa-triangle-exclamation" /> {errors.email}
+                <span className="form-error" id="user_email-error">
+                  <Icon className="fa-solid fa-triangle-exclamation" /> {errors.email}
                 </span>
               )}
             </div>
@@ -206,7 +208,11 @@ const Contact = () => {
                 <span className="form-label-key">body:</span>
               </label>
               <textarea
+                aria-label={t("contact.message")}
+                aria-invalid={Boolean(errors.message)}
+                aria-describedby={errors.message ? "message-error" : undefined}
                 id="message"
+                maxLength={CONTACT_LIMITS.message}
                 name="message"
                 className={`form-input form-textarea ${errors.message ? "form-input--error" : ""}`}
                 placeholder={t("contact.messagePlaceholder")}
@@ -215,17 +221,20 @@ const Contact = () => {
                 onChange={(e) => handleChange("message", e.target.value)}
               />
               {errors.message && (
-                <span className="form-error">
-                  <i className="fa-solid fa-triangle-exclamation" /> {errors.message}
+                <span className="form-error" id="message-error">
+                  <Icon className="fa-solid fa-triangle-exclamation" /> {errors.message}
                 </span>
               )}
             </div>
 
+            <Recaptcha onToken={handleCaptchaToken} resetKey={captchaResetKey} />
+            {captchaRequired && <p className="form-error" role="alert">{t("contact.captchaRequired")}</p>}
+            {sendError && <p className="form-error" role="alert">{t("contact.sendError")}</p>}
             <button type="submit" className="btn-send" disabled={sending}>
               {sending ? (
-                <><i className="fa-solid fa-spinner fa-spin" /> {t("contact.sending")}</>
+                <><Icon className="fa-solid fa-spinner fa-spin" /> {t("contact.sending")}</>
               ) : (
-                <><i className="fa-solid fa-paper-plane" /> {t("contact.submit")} →</>
+                <><Icon className="fa-solid fa-paper-plane" /> {t("contact.submit")} →</>
               )}
             </button>
           </form>
@@ -234,8 +243,8 @@ const Contact = () => {
 
       {/* Toast */}
       {showToast && (
-        <div className="toast-success">
-          <i className="fa-solid fa-circle-check" />
+        <div className="toast-success" role="status">
+          <Icon className="fa-solid fa-circle-check" />
           {t("contact.messageSent")}
         </div>
       )}

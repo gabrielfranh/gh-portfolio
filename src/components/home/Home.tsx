@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import Icon from "../Icon";
+import { useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import Typewriter from "./Typewriter";
 import me from "../../assets/images/me.jpg";
@@ -8,9 +9,7 @@ const Home = () => {
   const { t, i18n } = useTranslation();
   const [showRest, setShowRest] = useState(false);
 
-  useEffect(() => {
-    setShowRest(false);
-  }, [i18n.language]);
+  const handleComplete = useCallback(() => setShowRest(true), []);
 
   return (
     <section className="home-section" id="home">
@@ -28,7 +27,7 @@ const Home = () => {
                   text={t("home.title")}
                   delay={50}
                   repeat={false}
-                  onComplete={() => setShowRest(true)}
+                  onComplete={handleComplete}
                 />
               </span>
             </div>
@@ -62,7 +61,7 @@ const Home = () => {
                 className="home-link"
                 aria-label="LinkedIn"
               >
-                <i className="fa-brands fa-linkedin" />
+                <Icon className="fa-brands fa-linkedin" />
                 <span>LinkedIn</span>
               </a>
               <a
@@ -72,7 +71,7 @@ const Home = () => {
                 className="home-link"
                 aria-label="GitHub"
               >
-                <i className="fa-brands fa-github" />
+                <Icon className="fa-brands fa-github" />
                 <span>GitHub</span>
               </a>
             </div>
