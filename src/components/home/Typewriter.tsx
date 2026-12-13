@@ -1,55 +1,29 @@
 import { useState, useEffect } from "react";
-
 import "../../styles/components/home/Typewriter.css";
 
 interface TypewriterProps {
   text: string;
   delay?: number;
   repeat?: boolean;
-  onComplete?: any;
+  onComplete?: () => void;
 }
 
-const Typewriter: React.FC<TypewriterProps> = ({
-  text,
-  delay = 100,
-  repeat = false,
-  onComplete,
-}) => {
-  const [currentText, setCurrentText] = useState("");
-  const [currentIndex, setCurrentIndex] = useState(0);
-
+function TypingText({ text, delay = 100, repeat = false, onComplete }: TypewriterProps) {
+  const [index, setIndex] = useState(0);
   useEffect(() => {
-    if (!text) return;
-    setCurrentText("");
-    setCurrentIndex(0);
-  }, [text]);
-
-  useEffect(() => {
-    if (!text) return;
-    if (currentIndex < text.length) {
-      const timeout = setTimeout(() => {
-        setCurrentText((prevText) => prevText + text[currentIndex]);
-        setCurrentIndex((prevIndex) => prevIndex + 1);
-      }, delay);
-
-      return () => clearTimeout(timeout);
-    } else if (repeat) {
-      const timeout = setTimeout(() => {
-        setCurrentText("");
-        setCurrentIndex(0);
-      }, 2000);
-      return () => clearTimeout(timeout);
-    } else {
-      if (onComplete) onComplete();
+    if (index < text.length) {
+      const timer = setTimeout(() => setIndex((value) => value + 1), delay);
+      return () => clearTimeout(timer);
     }
-  }, [currentIndex, delay, text, repeat]);
+    if (repeat && text.length) {
+      const timer = setTimeout(() => setIndex(0), 2000);
+      return () => clearTimeout(timer);
+    }
+    onComplete?.();
+  }, [index, text, delay, repeat, onComplete]);
+  return <span>{text.slice(0, index)}<span className="blinking-cursor" /></span>;
+}
 
-  return (
-    <span>
-      {currentText}
-      <span className="blinking-cursor"></span>
-    </span>
-  );
-};
-
-export default Typewriter;
+export default function Typewriter(props: TypewriterProps) {
+  return <TypingText key={`${props.text}:${props.delay}:${props.repeat}`} {...props} />;
+}

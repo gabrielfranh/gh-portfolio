@@ -88,14 +88,21 @@
         "submit": "enviar mensagem",
         "sending": "enviando...",
         "messageSent": "Mensagem enviada com sucesso!",
-        "downloadCv": "Baixar meu currículo",
         "errors": {
             "nameEmpty": "Sem nome? Até apelido de Discord serve.",
             "nameShort": "Esse nome é mais curto que meu último commit.",
             "emailEmpty": "Pensou que eu não ia validar o input, né?",
             "emailInvalid": "Pensou que eu não ia validar o input, né? Isso não é um email válido.",
             "messageEmpty": "O vazio não tem nada a dizer. E você?",
-            "messageShort": "Pode falar! Precisa de pelo menos 10 caracteres."
-        }
+            "messageShort": "Pode falar! Precisa de pelo menos 10 caracteres.",
+            "nameLong": "Use até 100 caracteres.",
+            "messageLong": "Use até 5000 caracteres."
+        },
+        "sendError": "Não foi possível enviar. Tente novamente mais tarde ou use o email acima.",
+        "captchaLabel": "Verificação humana",
+        "captchaLoading": "A carregar a verificação…",
+        "captchaFailed": "Não foi possível carregar a verificação. Verifique a ligação ou use o email acima.",
+        "captchaRetry": "Tentar novamente",
+        "captchaRequired": "Conclua o CAPTCHA antes de enviar."
     }
 }

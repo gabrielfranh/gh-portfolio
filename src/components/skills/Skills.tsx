@@ -1,3 +1,4 @@
+import Icon from "../Icon";
 import { useTranslation } from "react-i18next";
 import "../../styles/components/skills/Skills.css";
 
@@ -95,7 +96,7 @@ const Skills = () => {
         {skillGroups.map((group) => (
           <div key={group.category} className="skill-group">
             <div className="skill-group-header">
-              <i className={`${group.icon} skill-group-icon`} />
+              <Icon className={`${group.icon} skill-group-icon`} />
               <span className="skill-group-title">// {group.category}</span>
             </div>
             <div className="skill-tags">

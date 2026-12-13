@@ -1,3 +1,4 @@
+import Icon from "../Icon";
 import { useEffect, useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
@@ -5,47 +6,38 @@ import { useTranslation } from "react-i18next";
 import "swiper/swiper-bundle.css";
 import "../../styles/components/projects/Projects.css";
 
-type Repo = {
-  id: number;
-  name: string;
-  description: string;
-  html_url: string;
-  language: string;
-};
+import { parseRepositories, type Repo } from "../../lib/repositories";
 
 const Projects = () => {
   const { t } = useTranslation();
   const [repos, setRepos] = useState<Repo[]>([]);
-  const [filteredRepos, setFilteredRepos] = useState<Repo[]>([]);
-  const [languages, setLanguages] = useState<string[]>([]);
   const [selectedLanguage, setSelectedLanguage] = useState<string>("All");
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
+  const filteredRepos = selectedLanguage === "All" ? repos : repos.filter((repo) => repo.language === selectedLanguage);
+  const languages = Array.from(new Set(repos.map((repo) => repo.language).filter((lang): lang is string => Boolean(lang))));
 
   useEffect(() => {
-    fetch("https://api.github.com/users/gabrielfranh/repos")
-      .then((res) => res.json())
+    const controller = new AbortController();
+    fetch("https://api.github.com/users/gabrielfranh/repos", { signal: controller.signal })
+      .then((res) => {
+        if (!res.ok) throw new Error("Repository request failed");
+        return res.json() as Promise<unknown>;
+      })
       .then((data) => {
-        setRepos(data);
-        setFilteredRepos(data);
+        if (controller.signal.aborted) return;
+        setRepos(parseRepositories(data));
         setLoading(false);
-        const uniqueLanguages = Array.from(
-          new Set(data.map((repo: Repo) => repo.language).filter(Boolean))
-        ) as string[];
-        setLanguages(uniqueLanguages);
       })
       .catch(() => {
-        setError(t("projects.error"));
+        if (controller.signal.aborted) return;
+        setError(true);
         setLoading(false);
       });
+    return () => controller.abort();
   }, []);
 
-  const filterProjects = (language: string) => {
-    setSelectedLanguage(language);
-    setFilteredRepos(
-      language === "All" ? repos : repos.filter((repo) => repo.language === language)
-    );
-  };
+  const filterProjects = (language: string) => setSelectedLanguage(language);
 
   if (loading) return (
     <section className="projects-section" id="projects">
@@ -55,7 +47,7 @@ const Projects = () => {
 
   if (error) return (
     <section className="projects-section" id="projects">
-      <p className="projects-error">{error}</p>
+      <p className="projects-error">{t("projects.error")}</p>
     </section>
   );
 
@@ -99,7 +91,7 @@ const Projects = () => {
           <SwiperSlide key={repo.id}>
             <div className="project-card">
               <div className="project-card-header">
-                <i className="fa-solid fa-file-code project-card-icon" />
+                <Icon className="fa-solid fa-file-code project-card-icon" />
                 <span className="project-card-filename">{repo.name}.md</span>
               </div>
               {repo.language && (
@@ -114,7 +106,7 @@ const Projects = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <i className="fa-brands fa-github" />
+                <Icon className="fa-brands fa-github" />
                 {t("projects.github")} →
               </a>
             </div>

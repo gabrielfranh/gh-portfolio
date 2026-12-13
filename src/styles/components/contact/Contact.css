@@ -25,7 +25,7 @@
   font-size: 0.875rem;
 }
 
-.contact-email i {
+.contact-email .icon {
   color: var(--accent);
 }
 
@@ -49,43 +49,10 @@
   color: var(--accent-light);
 }
 
-.contact-social-link i {
+.contact-social-link .icon {
   width: 16px;
   text-align: center;
   font-size: 1rem;
-}
-
-.contact-cv-label {
-  color: var(--text-muted);
-  font-size: 0.8rem;
-  margin-bottom: 10px;
-}
-
-.contact-cv-links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.cv-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 16px;
-  background: var(--accent-dim);
-  border: 1px solid var(--border-accent);
-  border-radius: 6px;
-  color: var(--accent-light);
-  font-size: 0.8rem;
-  text-decoration: none;
-  font-family: var(--font-mono);
-  transition: background var(--transition), box-shadow var(--transition);
-}
-
-.cv-btn:hover {
-  background: var(--accent-glow);
-  box-shadow: 0 0 10px var(--accent-glow);
-  color: #fff;
 }
 
 /* ===== COMPOSE FORM ===== */
@@ -102,7 +69,7 @@
   font-size: 0.8rem;
 }
 
-.compose-header i {
+.compose-header .icon {
   color: var(--accent);
 }
 
@@ -167,7 +134,7 @@
   animation: fadeInUp 0.2s ease both;
 }
 
-.form-error i {
+.form-error .icon {
   font-size: 0.75rem;
   flex-shrink: 0;
 }
@@ -237,4 +204,18 @@
     right: 16px;
     left: 16px;
   }
+}
+
+.contact-honeypot { display: none; }
+
+.contact-captcha { min-height: 150px; }
+.contact-captcha p { color: var(--text-secondary); font-size: 0.8rem; }
+.captcha-retry {
+  background: var(--bg-panel);
+  color: var(--accent-light);
+  border: 1px solid var(--border-accent);
+  border-radius: 6px;
+  padding: 8px 12px;
+  cursor: pointer;
+  font: inherit;
 }

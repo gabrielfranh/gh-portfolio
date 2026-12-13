@@ -1,3 +1,4 @@
+import Icon from "../Icon";
 import { useTranslation } from "react-i18next";
 import "../../styles/components/notes/Notes.css";
 
@@ -52,7 +53,7 @@ const Notes = () => {
         {notes.map((note) => (
           <article key={note.slug} className="note-file-card">
             <div className="note-file-header">
-              <i className="fa-solid fa-file-lines note-file-icon" />
+              <Icon className="fa-solid fa-file-lines note-file-icon" />
               <span className="note-file-slug">{note.slug}</span>
             </div>
 

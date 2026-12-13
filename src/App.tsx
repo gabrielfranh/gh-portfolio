@@ -1,4 +1,5 @@
 import "./App.css";
+import { useTranslation } from "react-i18next";
 import Sidebar from "./components/navbar/Sidebar";
 import Home from "./components/home/Home";
 import About from "./components/about/About";
@@ -8,11 +9,12 @@ import Projects from "./components/projects/Projects";
 import Contact from "./components/contact/Contact";
 
 function App() {
+  const { i18n } = useTranslation();
   return (
     <div className="app-layout">
       <Sidebar />
       <main className="main-content">
-        <Home />
+        <Home key={i18n.resolvedLanguage} />
         <About />
         <Skills />
         <Projects />
