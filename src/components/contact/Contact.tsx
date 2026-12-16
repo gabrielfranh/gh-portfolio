@@ -5,7 +5,7 @@ import emailjs from "@emailjs/browser";
 import Recaptcha from "./Recaptcha";
 import "../../styles/components/contact/Contact.css";
 
-import { CONTACT_LIMITS, validateContact, type ContactData, type ContactErrors as FormErrors } from "../../lib/contact";
+import { CONTACT_LIMITS, validateContact, type ContactErrors as FormErrors } from "../../lib/contact";
 
 const Contact = () => {
   const { t } = useTranslation();
@@ -26,17 +26,9 @@ const Contact = () => {
   }, []);
   useEffect(() => () => clearTimeout(toastTimer.current), []);
 
-  const translateErrors = (data: ContactData): FormErrors => {
-    const result = validateContact(data);
-    return {
-      name: result.name ? t(`contact.errors.${result.name}`) : "",
-      email: result.email ? t(`contact.errors.${result.email}`) : "",
-      message: result.message ? t(`contact.errors.${result.message}`) : "",
-    };
-  };
-
+  // Keep error codes in state so existing messages follow language changes.
   const fieldError = (field: keyof FormErrors, value: string) =>
-    translateErrors({ name: "", email: "", message: "", [field]: value })[field];
+    validateContact({ name: "", email: "", message: "", [field]: value })[field];
 
   const handleBlur = (field: keyof FormErrors, value: string) => {
     setTouched((prev) => ({ ...prev, [field]: true }));
@@ -60,7 +52,7 @@ const Contact = () => {
       message: formData.get("message") as string ?? "",
     };
 
-    const newErrors = translateErrors(data);
+    const newErrors = validateContact(data);
     setErrors(newErrors);
     setTouched({ name: true, email: true, message: true });
 
@@ -107,10 +99,10 @@ const Contact = () => {
         {/* ── Info column ── */}
         <div className="contact-info">
           <div className="note-card contact-info-card">
-            <p className="contact-email">
+            <a href="mailto:dev@gabrielhabermann.com" className="contact-email">
               <Icon className="fa-solid fa-envelope" />
               dev@gabrielhabermann.com
-            </p>
+            </a>
 
             <div className="contact-socials">
               <a
@@ -141,7 +133,7 @@ const Contact = () => {
         <div className="contact-form-wrapper">
           <div className="compose-header">
             <Icon className="fa-solid fa-file-lines" />
-            <span>// new-message.md</span>
+            <span>{t("design.messageTitle")}</span>
           </div>
 
           <form ref={form} onSubmit={sendEmail} className="compose-form" noValidate>
@@ -153,7 +145,7 @@ const Contact = () => {
             {/* Name */}
             <div className="form-group">
               <label htmlFor="user_name" className="form-label">
-                <span className="form-label-key">from:</span>
+                <span className="form-label-key">{t("contact.name")}</span>
               </label>
               <input
                 aria-label={t("contact.name")}
@@ -171,7 +163,7 @@ const Contact = () => {
               />
               {errors.name && (
                 <span className="form-error" id="user_name-error">
-                  <Icon className="fa-solid fa-triangle-exclamation" /> {errors.name}
+                  <Icon className="fa-solid fa-triangle-exclamation" /> {t(`contact.errors.${errors.name}`)}
                 </span>
               )}
             </div>
@@ -179,7 +171,7 @@ const Contact = () => {
             {/* Email */}
             <div className="form-group">
               <label htmlFor="user_email" className="form-label">
-                <span className="form-label-key">email:</span>
+                <span className="form-label-key">{t("contact.email")}</span>
               </label>
               <input
                 aria-label={t("contact.email")}
@@ -197,7 +189,7 @@ const Contact = () => {
               />
               {errors.email && (
                 <span className="form-error" id="user_email-error">
-                  <Icon className="fa-solid fa-triangle-exclamation" /> {errors.email}
+                  <Icon className="fa-solid fa-triangle-exclamation" /> {t(`contact.errors.${errors.email}`)}
                 </span>
               )}
             </div>
@@ -205,7 +197,7 @@ const Contact = () => {
             {/* Message */}
             <div className="form-group">
               <label htmlFor="message" className="form-label">
-                <span className="form-label-key">body:</span>
+                <span className="form-label-key">{t("contact.message")}</span>
               </label>
               <textarea
                 aria-label={t("contact.message")}
@@ -222,7 +214,7 @@ const Contact = () => {
               />
               {errors.message && (
                 <span className="form-error" id="message-error">
-                  <Icon className="fa-solid fa-triangle-exclamation" /> {errors.message}
+                  <Icon className="fa-solid fa-triangle-exclamation" /> {t(`contact.errors.${errors.message}`)}
                 </span>
               )}
             </div>

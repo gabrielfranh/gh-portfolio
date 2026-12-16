@@ -6,11 +6,11 @@
         "projects": "Projetos",
         "notes": "Notas",
         "contact": "Contato",
-        "language": "Language"
+        "language": "Idioma"
     },
     "home": {
         "title": "Gabriel Habermann",
-        "role": "Engenheiro de Software",
+        "role": "Software Engineer",
         "years": "anos de experiência",
         "subTitle": "Engenheiro de Software certificado AWS, com 6 anos de experiência em desenvolvimento e arquitetura de soluções em nuvem.",
         "labels": {
@@ -21,14 +21,13 @@
         }
     },
     "about": {
-        "subtext": "uma breve introdução",
-        "p1": "Graduado em Ciências da Computação pela UNESP e certificado como AWS Cloud Practitioner, iniciei minha carreira como desenvolvedor em 2017, ainda no ensino médio e técnico.",
-        "p2": "Desde então, atuo como engenheiro de software backend, desenvolvendo soluções no ecossistema .NET (Core e Framework) com C#. Trabalho com tecnologias como Kubernetes, Docker e MySQL, aplicando boas práticas como SOLID e KISS para garantir um código limpo e eficiente.",
-        "p3": "Embora meu foco principal seja o backend, também tenho experiência full-stack utilizando React no front-end. Possuo sólido conhecimento em testes unitários com xUnit e NUnit, além de expertise na entrega de software utilizando o ambiente AWS."
+        "subtext": "A pessoa por trás do código.",
+        "p1": "Sou Software Engineer com foco em backend e experiência em todo o ciclo do software: da arquitetura e desenvolvimento com C# e .NET à criação de infraestrutura na AWS e entrega com pipelines CI/CD. Também atuo no frontend com React e TypeScript.",
+        "p2": "Graduado em Ciência da Computação pela UNESP e certificado AWS Cloud Practitioner, comecei a desenvolver em 2017. Trabalho com testes automatizados, Docker e Kubernetes, buscando soluções claras, fáceis de manter e de colocar em produção."
     },
     "skills": {
         "title": "Habilidades",
-        "subtext": "ferramentas e tecnologias que utilizo",
+        "subtext": "Do domínio à entrega: as tecnologias que fazem parte do meu trabalho.",
         "backendDev": "Desenvolvimento Backend",
         "framework": "O framework por trás desse portfolio!",
         "containerization": "Containerização",
@@ -42,17 +41,32 @@
         "designPatterns": "Padrões de Projeto",
         "puzzles": "Desafios?!",
         "years": "anos de experiência",
-        "database": "Banco de dados"
+        "database": "Banco de dados",
+        "categories": {
+            "Backend": "Backend",
+            "Frameworks & Libraries": "Frameworks e bibliotecas",
+            "DevOps": "DevOps & CI/CD",
+            "Cloud": "Cloud & infraestrutura",
+            "Frontend": "Frontend",
+            "Architecture": "Arquitetura",
+            "Data": "Dados",
+            "Testing": "Testes"
+        },
+        "terms": {
+            "Microservices": "Microsserviços",
+            "Design Patterns": "Padrões de projeto"
+        }
     },
     "projects": {
         "title": "Projetos",
-        "subtext": "repositórios pessoais e de estudo",
+        "subtext": "Código aberto, experimentos e estudos. Explore os repositórios e as tecnologias por trás de cada projeto.",
         "filter": "Filtrar por tecnologia:",
         "all": "todos",
         "github": "Ver no GitHub",
         "noDescription": "Sem descrição.",
         "loading": "Carregando...",
-        "error": "Erro ao carregar os repositórios."
+        "error": "Erro ao carregar os repositórios.",
+        "empty": "Nenhum repositório para mostrar neste momento."
     },
     "notes": {
         "title": "Notas",
@@ -78,7 +92,7 @@
     },
     "contact": {
         "title": "Contato",
-        "subTitle": "entre em contato pelo formulário ou redes sociais",
+        "subTitle": "Tem um projeto ou uma oportunidade em mente? Vamos conversar.",
         "name": "Nome",
         "namePlaceholder": "Seu nome",
         "email": "Email",
@@ -89,12 +103,12 @@
         "sending": "enviando...",
         "messageSent": "Mensagem enviada com sucesso!",
         "errors": {
-            "nameEmpty": "Sem nome? Até apelido de Discord serve.",
-            "nameShort": "Esse nome é mais curto que meu último commit.",
-            "emailEmpty": "Pensou que eu não ia validar o input, né?",
-            "emailInvalid": "Pensou que eu não ia validar o input, né? Isso não é um email válido.",
-            "messageEmpty": "O vazio não tem nada a dizer. E você?",
-            "messageShort": "Pode falar! Precisa de pelo menos 10 caracteres.",
+            "nameEmpty": "Informe o seu nome.",
+            "nameShort": "Use pelo menos 2 caracteres.",
+            "emailEmpty": "Informe o seu email.",
+            "emailInvalid": "Informe um email válido.",
+            "messageEmpty": "Escreva a sua mensagem.",
+            "messageShort": "Use pelo menos 10 caracteres.",
             "nameLong": "Use até 100 caracteres.",
             "messageLong": "Use até 5000 caracteres."
         },
@@ -104,5 +118,49 @@
         "captchaFailed": "Não foi possível carregar a verificação. Verifique a ligação ou use o email acima.",
         "captchaRetry": "Tentar novamente",
         "captchaRequired": "Conclua o CAPTCHA antes de enviar."
+    },
+    "design": {
+        "headline": "Soluções sólidas.",
+        "headlineAccent": "Da ideia à produção.",
+        "intro": "Sou Gabriel Habermann. Atuo em todo o ciclo do software: arquitetura, backend e frontend, criação de infraestrutura na AWS e entrega com pipelines CI/CD.",
+        "explore": "Explorar projetos",
+        "talk": "Vamos conversar",
+        "menu": "Abrir ou fechar menu",
+        "navigation": "Navegação principal",
+        "client": "Interface",
+        "layerLabel": "Explore as etapas de desenvolvimento e entrega",
+        "detail": "EM CADA ETAPA",
+        "illustrative": "Fluxo ilustrativo · explore as etapas",
+        "focus": "Arquitetura, desenvolvimento e infraestrutura. Até a entrega.",
+        "scroll": "Conheça o meu trabalho",
+        "messageTitle": "Vamos construir algo juntos",
+        "layers": {
+            "api": {
+                "title": "API & contratos",
+                "stack": "ASP.NET Core · REST · GraphQL",
+                "description": "Contratos claros e validação na entrada para conectar interfaces e serviços."
+            },
+            "application": {
+                "title": "Aplicação & arquitetura",
+                "stack": "C# · .NET · APIs · SOLID",
+                "description": "Regras de negócio organizadas, responsabilidades bem definidas e código preparado para testes."
+            },
+            "data": {
+                "title": "Dados & persistência",
+                "stack": "PostgreSQL · Redis · EF Core",
+                "description": "Persistência e acesso a dados alinhados às necessidades de cada aplicação."
+            },
+            "infrastructure": {
+                "title": "Infraestrutura & cloud",
+                "stack": "AWS · Docker · Kubernetes",
+                "description": "Criação e configuração de infraestrutura na AWS e ambientes conteinerizados para executar aplicações."
+            },
+            "delivery": {
+                "title": "Pipelines & entrega",
+                "stack": "CI/CD · Azure DevOps · Jenkins",
+                "description": "Pipelines para automatizar build, testes e deploy, conectando o desenvolvimento à entrega em produção."
+            }
+        },
+        "overview": "DA SOLUÇÃO À ENTREGA"
     }
 }

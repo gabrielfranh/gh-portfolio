@@ -219,3 +219,5 @@
   cursor: pointer;
   font: inherit;
 }
+/* Studio contact layout */
+.contact-section{min-height:0}.contact-layout{grid-template-columns:1fr 1.3fr;gap:50px}.contact-info-card{padding:24px}.contact-email{font-size:13px;overflow-wrap:anywhere}.compose-header{padding:16px 24px;font-family:inherit;font-size:12px;color:var(--text-secondary)}.compose-form{background:var(--bg-panel);padding:28px}.form-input{font-family:inherit;font-size:14px;background:var(--bg-base);padding:12px 14px}.form-label{font-size:12px}.form-label-key{color:var(--text-secondary)}.btn-send{font-family:inherit;color:#111e32;font-size:13px;font-weight:600}.btn-send:hover:not(:disabled){box-shadow:none}.form-error{font-size:12px}.contact-captcha{min-height:145px}@media(max-width:900px){.contact-layout{grid-template-columns:1fr;gap:24px}.compose-form{padding:20px}}
