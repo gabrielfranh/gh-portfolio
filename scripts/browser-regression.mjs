@@ -56,12 +56,12 @@ try {
   };
   const until = expression => evaluate(`(async () => { const end = Date.now() + 10000; while (Date.now() < end) { if (${expression}) return true; await new Promise(r => setTimeout(r, 50)); } throw Error('Condition timeout'); })()`);
   const check = async (name, action) => { await action(); results.push(name); console.log(`PASS ${name}`); };
-  const fixtures = Array.from({ length: 6 }, (_, n) => ({ id: n + 1, name: `project-${n}`, html_url: `https://github.com/gabrielfranh/project-${n}`, description: n === 0 ? '<img src=x onerror=alert(1)>' : 'A project', language: n % 2 ? 'C#' : 'TypeScript' }));
+  const fixtures = Array.from({ length: 6 }, (_, n) => ({ id: n + 1, name: n === 5 ? 'distributed-order-processing-service-with-long-repository-name' : `project-${n}`, html_url: `https://github.com/gabrielfranh/project-${n}`, description: n === 0 ? '<img src=x onerror=alert(1)>' : 'A project', language: n % 2 ? 'C#' : 'TypeScript' }));
   await page('Page.addScriptToEvaluateOnNewDocument', { source: `
     localStorage.clear(); localStorage.setItem('i18nextLng', 'en');
     window.testCaptchaResets = 0;
     window.grecaptcha = {
-      render(target, options) { target.textContent = 'Mock CAPTCHA'; window.testCaptcha = options; return 0; },
+      render(target, options) { target.textContent = 'Mock CAPTCHA'; target.style.width = options.size === 'compact' ? '164px' : '304px'; target.style.height = options.size === 'compact' ? '144px' : '78px'; window.testCaptcha = options; return 0; },
       reset() { window.testCaptchaResets++; }
     };
     window.testEmailCalls = 0; window.testEmailFailure = false; window.testRepoFailure = false;
@@ -83,25 +83,68 @@ try {
     assert.equal(await evaluate(`document.querySelector('.project-description').textContent.includes('<img')`), true);
     assert.equal(await evaluate(`document.querySelectorAll('.project-description img').length`), 0);
   });
-  await check('language filter and carousel navigation', async () => {
+  await check('language filter and accessible project grid', async () => {
     await evaluate(`[...document.querySelectorAll('.lang-filter-btn')].find(el=>el.textContent.includes('TypeScript')).click()`);
     await until(`document.querySelectorAll('.project-card').length === 3`);
     await evaluate(`document.querySelector('.lang-filter-btn').click()`);
     await until(`document.querySelectorAll('.project-card').length === 6`);
-    await evaluate(`document.querySelector('.swiper-button-next').click()`);
-    await until(`document.querySelector('.projects-swiper').swiper.activeIndex > 0`);
+    assert.equal(await evaluate(`document.querySelector('.lang-filter-btn').getAttribute('aria-pressed')`), 'true');
   });
-  await check('PT/EN language switching', async () => {
-    await evaluate(`[...document.querySelectorAll('.sidebar-lang-btn')].find(el=>el.textContent.trim()==='PT').click()`);
-    await until(`document.querySelector('#contact h2').textContent === 'Contato'`);
-    await evaluate(`[...document.querySelectorAll('.sidebar-lang-btn')].find(el=>el.textContent.trim()==='EN').click()`);
-    await until(`document.querySelector('#contact h2').textContent === 'Contact'`);
+  await check('keyboard navigation and architecture controls', async () => {
+    await page('Page.navigate', { url: server.url });
+    await until(`document.querySelectorAll('.project-card').length === 6`);
+    await page('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    await page('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Tab', code: 'Tab', windowsVirtualKeyCode: 9 });
+    assert.equal(await evaluate(`document.activeElement.className`), 'skip-link');
+    await page('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13 });
+    await page('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    assert.equal(await evaluate(`document.activeElement.id`), 'main-content');
+    await evaluate(`document.querySelector('.architecture-node').focus()`);
+    await page('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', text: '\r', windowsVirtualKeyCode: 13 });
+    await page('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 });
+    await until(`document.querySelector('.architecture-node').getAttribute('aria-pressed') === 'true'`);
+    assert.equal(await evaluate(`document.querySelectorAll('h1').length`), 1);
+    assert.equal(await evaluate(`document.documentElement.scrollWidth <= window.innerWidth`), true);
+  });
+  await check('PT/EN switching translates every workflow stage and skill category', async () => {
+    const switchLanguage = async (language, heading) => {
+      await evaluate(`[...document.querySelectorAll('.sidebar-lang-btn')].find(el=>el.textContent.trim()===${JSON.stringify(language)}).click()`);
+      await until(`document.querySelector('#contact h2').textContent === ${JSON.stringify(heading)}`);
+    };
+    const checkStages = async language => {
+      const locale = await (await fetch(server.url + `/locales/${language}.json`)).json();
+      for (const [index, key] of ['application','data','infrastructure','delivery'].entries()) {
+        await evaluate(`document.querySelectorAll('.architecture-node')[${index}].click()`);
+        await until(`document.querySelector('.architecture-detail p').textContent === ${JSON.stringify(locale.design.layers[key].description)}`);
+        assert.equal(await evaluate(`document.querySelectorAll('.architecture-node strong')[${index}].textContent`), locale.design.layers[key].title);
+      }
+      assert.equal(await evaluate(`document.querySelector('.architecture-detail .eyebrow').textContent`), locale.design.detail);
+      assert.equal(await evaluate(`document.querySelector('.panel-top').textContent.includes(${JSON.stringify(locale.design.overview)})`), true);
+      assert.equal(await evaluate(`document.querySelector('#hero-title span').textContent`), locale.design.headlineAccent);
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('.skill-group-title')].map(el=>el.textContent)`), Object.values(locale.skills.categories));
+      assert.equal(await evaluate(`document.documentElement.lang`), language);
+      assert.equal(await evaluate(`document.querySelectorAll('.architecture-node[aria-pressed="true"]').length`), 1);
+    };
+    await switchLanguage('PT', 'Contato');
+    await checkStages('pt');
+    await switchLanguage('EN', 'Contact');
+    await checkStages('en');
   });
   const fill = values => evaluate(`(() => { for (const [id,value] of Object.entries(${JSON.stringify(values)})) { const el=document.getElementById(id); Object.getOwnPropertyDescriptor(el.tagName==='TEXTAREA'?HTMLTextAreaElement.prototype:HTMLInputElement.prototype,'value').set.call(el,value); el.dispatchEvent(new Event('input',{bubbles:true})); } })()`);
   const submit = () => evaluate(`document.querySelector('.compose-form').dispatchEvent(new Event('submit',{bubbles:true,cancelable:true}))`);
   await check('invalid form does not send email', async () => {
     await submit(); await until(`document.querySelectorAll('.form-error[id]').length === 3`);
     assert.equal(await evaluate('window.testEmailCalls'), 0);
+  });
+  await check('visible validation errors follow PT/EN switching', async () => {
+    for (const [language,index] of [['pt',1],['en',0]]) {
+      const locale=await (await fetch(server.url+`/locales/${language}.json`)).json();
+      await evaluate(`document.querySelectorAll('.sidebar-lang-btn')[${index}].click()`);
+      await until(`document.getElementById('user_name-error').textContent.includes(${JSON.stringify(locale.contact.errors.nameEmpty)})`);
+      for(const [id,key] of [['user_email-error','emailEmpty'],['message-error','messageEmpty']]) {
+        assert.equal(await evaluate(`document.getElementById('${id}').textContent.trim()`),locale.contact.errors[key]);
+      }
+    }
   });
   await fill({ user_name: 'Regression test', user_email: 'test@example.com', message: 'This is a mocked message.' });
   await check('honeypot blocks automated submissions', async () => {
@@ -139,17 +182,96 @@ try {
   });
   await mkdir('test-results', { recursive: true });
   await check('desktop screenshot', async () => {
+    await page('Emulation.setDeviceMetricsOverride', { width: 1440, height: 1000, deviceScaleFactor: 1, mobile: false });
+    await evaluate(`window.scrollTo({top:0,behavior:'instant'})`);
     const { data } = await page('Page.captureScreenshot', { captureBeyondViewport: true });
     await writeFile('test-results/desktop.png', Buffer.from(data, 'base64'));
   });
   await check('mobile layout and navigation drawer', async () => {
     await page('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
-    await evaluate(`document.querySelector('button[aria-label="More"]').click()`);
-    await until(`document.querySelector('.mobile-nav-drawer')`);
+    await evaluate(`document.getElementById('menu-toggle').click()`);
+    await until(`document.querySelector('.header-nav.is-open')`);
     assert.equal(await evaluate(`document.documentElement.scrollWidth <= window.innerWidth`), true);
+    await page('Input.dispatchKeyEvent', {type:'keyDown', key:'Escape', code:'Escape', windowsVirtualKeyCode:27});
+    await until(`document.getElementById('menu-toggle').getAttribute('aria-expanded') === 'false'`);
     const { data } = await page('Page.captureScreenshot', { captureBeyondViewport: true });
     await writeFile('test-results/mobile.png', Buffer.from(data, 'base64'));
   });
+  const responsiveReport = [];
+  const sizes = [[320,568],[360,800],[375,812],[390,844],[414,896],[600,960],[640,900],[768,1024],[800,1000],[801,1000],[900,1000],[901,1000],[1000,900],[1001,900],[1024,768],[1280,800],[1440,900],[1920,1080],[2560,1440],[844,390],[390,360]];
+  await page('Emulation.setEmulatedMedia', { features: [{name:'prefers-reduced-motion',value:'reduce'}] });
+  await page('Page.navigate', {url:server.url});
+  await until(`document.querySelectorAll('.project-card').length === 6`);
+  await evaluate(`document.fonts.ready`);
+  await mkdir('test-results/responsive', {recursive:true});
+  for (const language of ['pt','en']) {
+    await evaluate(`document.querySelectorAll('.sidebar-lang-btn')[${language === 'pt' ? 1 : 0}].click()`);
+    await until(`document.documentElement.lang === '${language}'`);
+    for (const [width,height] of sizes) {
+      await page('Emulation.setDeviceMetricsOverride', {width,height,deviceScaleFactor:1,mobile:width<=600});
+      await evaluate(`new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))`);
+      const layout = await evaluate(`(() => {
+        const problems=[];
+        if(document.documentElement.scrollWidth>innerWidth) problems.push('Page overflow '+document.documentElement.scrollWidth+'/'+innerWidth);
+        for(const el of document.querySelectorAll('main *,header *,footer *')) {
+          if(!(el instanceof HTMLElement)||!el.getClientRects().length) continue;
+          const rect=el.getBoundingClientRect();
+          if(rect.width===0 || rect.height===0) continue;
+          if(rect.left < -1 || rect.right > innerWidth+1) problems.push('Outside viewport: '+el.tagName+'.'+el.className+' '+Math.round(rect.left)+'..'+Math.round(rect.right));
+          if(el.clientWidth>0 && el.scrollWidth > el.clientWidth+2) problems.push('Content clipped: '+el.tagName+'.'+el.className+' '+el.scrollWidth+'/'+el.clientWidth);
+        }
+        const sectionIds=[...document.querySelectorAll('main>section')].map(el=>el.id);
+        if(sectionIds.join(',')!=='home,about,projects,skills,contact') problems.push('Section order');
+        for(const el of document.querySelectorAll('main>section:not(#home)')) {
+          const style=getComputedStyle(el);
+          if(style.paddingTop!=='40px'||style.paddingBottom!=='40px') problems.push('Section spacing '+el.id);
+        }
+        return [...new Set(problems)];
+      })()`);
+      if(width<=800) {
+        await evaluate(`document.getElementById('menu-toggle').click()`);
+        assert.equal(await evaluate(`document.getElementById('menu-toggle').getAttribute('aria-expanded')`),'true');
+        assert.equal(await evaluate(`document.querySelector('.header-nav').getBoundingClientRect().right<=innerWidth`),true);
+        await evaluate(`document.querySelector('.header-nav a').click()`);
+        assert.equal(await evaluate(`document.getElementById('menu-toggle').getAttribute('aria-expanded')`),'false');
+      }
+      responsiveReport.push({language,width,height,problems:layout});
+      console.log(layout.length ? 'FAIL' : 'PASS', 'responsive',language,width+'x'+height,layout.join('; '));
+      if(language==='pt' && [320,801,1440].includes(width)) {
+        await evaluate(`(async()=>{for(const image of document.querySelectorAll('img')){image.loading='eager';}await Promise.all([...document.images].map(image=>image.decode().catch(()=>{})));window.scrollTo({top:0,behavior:'instant'});})()`);
+        const {data}=await page('Page.captureScreenshot',{captureBeyondViewport:true});
+        await writeFile('test-results/responsive/'+language+'-'+width+'.png',Buffer.from(data,'base64'));
+      }
+    }
+  }
+  await check('touch controls, short viewport, large-text inputs and reduced motion', async () => {
+    await page('Emulation.setDeviceMetricsOverride', {width:390,height:360,deviceScaleFactor:2,mobile:true});
+    await page('Emulation.setTouchEmulationEnabled', {enabled:true,maxTouchPoints:1});
+    const tap = async selector => {
+      const point = await evaluate(`(() => { const el=document.querySelector(${JSON.stringify(selector)});el.scrollIntoView({block:'center',behavior:'instant'}); const r=el.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}; })()`);
+      await page('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[point]});
+      await page('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    };
+    await tap('#menu-toggle');
+    await until(`document.getElementById('menu-toggle').getAttribute('aria-expanded') === 'true'`);
+    await tap('.header-nav a');
+    await until(`document.getElementById('menu-toggle').getAttribute('aria-expanded') === 'false'`);
+    await tap('.architecture-node:last-child');
+    await until(`document.querySelector('.architecture-node:last-child').getAttribute('aria-pressed') === 'true'`);
+    await tap('.lang-filter-btn:last-child');
+    await until(`document.querySelectorAll('.project-card').length === 3`);
+    await tap('.lang-filter-btn');
+    await until(`document.querySelectorAll('.project-card').length === 6`);
+    assert.equal(await evaluate(`getComputedStyle(document.documentElement).scrollBehavior`),'auto');
+    assert.equal(await evaluate(`[...document.querySelectorAll('.form-input')].every(el=>parseFloat(getComputedStyle(el).fontSize)>=16)`),true);
+    assert.equal(await evaluate(`[...document.querySelectorAll('.sidebar-lang-btn,.menu-toggle,.lang-filter-btn')].every(el=>{const r=el.getBoundingClientRect();return r.width>=44 && r.height>=44})`),true);
+    await tap('#user_email');
+    assert.equal(await evaluate(`document.activeElement.id`),'user_email');
+    assert.equal(await evaluate(`document.documentElement.scrollWidth<=innerWidth`),true);
+  });
+  await writeFile('test-results/responsive/report.json', JSON.stringify(responsiveReport,null,2));
+  assert.deepEqual(responsiveReport.filter(result=>result.problems.length), [], 'Responsive layout problems');
+  results.push(`${responsiveReport.length} responsive viewport/language combinations`);
   await check('removed documents and private files return 404', async () => {
     for (const path of ['/documents/EN_Gabriel_Habermann.pdf', '/documents/PT_Gabriel_Habermann.pdf', '/.env', '/.git/config']) assert.equal((await fetch(server.url + path)).status, 404);
   });

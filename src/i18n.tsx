@@ -20,7 +20,8 @@ i18n
       escapeValue: false
     },
     backend: {
-      loadPath: "/locales/{{lng}}.json"
+      loadPath: "/locales/{{lng}}.json",
+      requestOptions: { cache: "no-store" }
     }
   });
 

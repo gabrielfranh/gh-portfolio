@@ -97,12 +97,12 @@ const Skills = () => {
           <div key={group.category} className="skill-group">
             <div className="skill-group-header">
               <Icon className={`${group.icon} skill-group-icon`} />
-              <span className="skill-group-title">// {group.category}</span>
+              <span className="skill-group-title">{t(`skills.categories.${group.category}`)}</span>
             </div>
             <div className="skill-tags">
               {group.skills.map((skill) => (
                 <span key={skill.name} className="wiki-tag" title={`${skill.years} ${t("skills.years")}`}>
-                  [[{skill.name}]]
+                  {t(`skills.terms.${skill.name}`, { defaultValue: skill.name })}
                 </span>
               ))}
             </div>

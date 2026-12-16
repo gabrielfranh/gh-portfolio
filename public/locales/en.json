@@ -21,14 +21,13 @@
         }
     },
     "about": {
-        "subtext": "a brief intro",
-        "p1": "Graduated in Computer Science from UNESP and certified as an AWS Cloud Practitioner, I started my career as a developer in 2017 while still in high school and technical education.",
-        "p2": "Since then, I have been working as a backend software engineer, developing solutions in the .NET ecosystem (Core and Framework) with C#. I work with technologies such as Kubernetes, Docker, and MySQL, applying best practices like SOLID and KISS to ensure clean and maintainable code.",
-        "p3": "Although my primary focus is backend development, I also have full-stack experience using React on the front end. I hold strong knowledge in unit testing with xUnit and NUnit, and hands-on expertise delivering software through the AWS environment."
+        "subtext": "The person behind the code.",
+        "p1": "I’m a Software Engineer focused on backend, with experience across the software lifecycle: from architecture and development with C# and .NET to provisioning AWS infrastructure and delivering through CI/CD pipelines. I also work on frontend with React and TypeScript.",
+        "p2": "I hold a Computer Science degree from UNESP and an AWS Cloud Practitioner certification, and started developing in 2017. I work with automated tests, Docker and Kubernetes, building clear solutions that are easy to maintain and deploy."
     },
     "skills": {
         "title": "Skills",
-        "subtext": "tools and technologies I work with",
+        "subtext": "From domain to delivery: the technologies behind my work.",
         "backendDev": "Backend Development",
         "framework": "The framework behind this portfolio!",
         "containerization": "Containerization",
@@ -42,17 +41,32 @@
         "designPatterns": "Design Patterns",
         "puzzles": "Puzzles?!",
         "years": "years of experience",
-        "database": "Databases"
+        "database": "Databases",
+        "categories": {
+            "Backend": "Backend",
+            "Frameworks & Libraries": "Frameworks & libraries",
+            "DevOps": "DevOps & CI/CD",
+            "Cloud": "Cloud & infrastructure",
+            "Frontend": "Frontend",
+            "Architecture": "Architecture",
+            "Data": "Data",
+            "Testing": "Testing"
+        },
+        "terms": {
+            "Microservices": "Microservices",
+            "Design Patterns": "Design patterns"
+        }
     },
     "projects": {
         "title": "Projects",
-        "subtext": "personal and study repositories",
+        "subtext": "Open source, experiments and studies. Explore the repositories and technologies behind each project.",
         "filter": "Filter by tech:",
         "all": "all",
         "github": "View on GitHub",
         "noDescription": "No description provided.",
         "loading": "Loading...",
-        "error": "Error loading repositories."
+        "error": "Error loading repositories.",
+        "empty": "No repositories to show at the moment."
     },
     "notes": {
         "title": "Notes",
@@ -78,7 +92,7 @@
     },
     "contact": {
         "title": "Contact",
-        "subTitle": "reach out via form or social media",
+        "subTitle": "Have a project or an opportunity in mind? Let’s talk.",
         "name": "Name",
         "namePlaceholder": "Your name",
         "email": "Email",
@@ -89,12 +103,12 @@
         "sending": "sending...",
         "messageSent": "Message sent successfully!",
         "errors": {
-            "nameEmpty": "No name? Even a username counts.",
-            "nameShort": "That name is shorter than my last commit message.",
-            "emailEmpty": "Thought I wouldn't validate the input, huh?",
-            "emailInvalid": "Thought I wouldn't validate the input, huh? That's not a valid email.",
-            "messageEmpty": "The void has nothing to say. Do you?",
-            "messageShort": "Come on, I won't bite. Write at least 10 characters.",
+            "nameEmpty": "Enter your name.",
+            "nameShort": "Use at least 2 characters.",
+            "emailEmpty": "Enter your email address.",
+            "emailInvalid": "Enter a valid email address.",
+            "messageEmpty": "Enter your message.",
+            "messageShort": "Use at least 10 characters.",
             "nameLong": "Use up to 100 characters.",
             "messageLong": "Use up to 5000 characters."
         },
@@ -104,5 +118,49 @@
         "captchaFailed": "Verification could not load. Check your connection or use the email above.",
         "captchaRetry": "Retry verification",
         "captchaRequired": "Please complete the CAPTCHA before sending."
+    },
+    "design": {
+        "headline": "Solid foundations.",
+        "headlineAccent": "From idea to production.",
+        "intro": "I’m Gabriel Habermann. I work across the software lifecycle: architecture, backend and frontend, AWS infrastructure provisioning and delivery through CI/CD pipelines.",
+        "explore": "Explore projects",
+        "talk": "Let’s talk",
+        "menu": "Open or close menu",
+        "navigation": "Main navigation",
+        "client": "Interface",
+        "layerLabel": "Explore the development and delivery stages",
+        "detail": "AT EVERY STAGE",
+        "illustrative": "Illustrative workflow · explore the stages",
+        "focus": "Architecture, development and infrastructure. Through to delivery.",
+        "scroll": "Discover my work",
+        "messageTitle": "Let’s build something together",
+        "layers": {
+            "api": {
+                "title": "API & contracts",
+                "stack": "ASP.NET Core · REST · GraphQL",
+                "description": "Clear contracts and input validation to connect interfaces and services."
+            },
+            "application": {
+                "title": "Application & architecture",
+                "stack": "C# · .NET · APIs · SOLID",
+                "description": "Organized business rules, clear responsibilities and code designed for testing."
+            },
+            "data": {
+                "title": "Data & persistence",
+                "stack": "PostgreSQL · Redis · EF Core",
+                "description": "Persistence and data access tailored to the needs of each application."
+            },
+            "infrastructure": {
+                "title": "Infrastructure & cloud",
+                "stack": "AWS · Docker · Kubernetes",
+                "description": "Provisioning and configuring AWS infrastructure and containerized environments to run applications."
+            },
+            "delivery": {
+                "title": "Pipelines & delivery",
+                "stack": "CI/CD · Azure DevOps · Jenkins",
+                "description": "Pipelines to automate builds, tests and deployments, connecting development to production delivery."
+            }
+        },
+        "overview": "FROM SOLUTION TO DELIVERY"
     }
 }
